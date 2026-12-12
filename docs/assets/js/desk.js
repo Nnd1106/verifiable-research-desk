@@ -13,9 +13,9 @@
   const state = { tab: 'overview', frontier: 'policy', subject: 'policy_orp', chain: null };
   const charts = {};
 
-  /* ---------------- palette (validated dark categorical slots, surface #0f131c) ---------------- */
-  const COL = { s1: '#3987e5', s2: '#d95926', s3: '#199e70', s4: '#c98500', s5: '#d55181', neg: '#e66767',
-    neutral: '#6b7a8f', ink: '#e6edf7', ink2: '#9fb0c3', muted: '#6b7a8f', grid: 'rgba(255,255,255,0.06)', axis: 'rgba(255,255,255,0.16)' };
+  /* ---------------- palette (light categorical slots, surface #ffffff) ---------------- */
+  const COL = { s1: '#225db4', s2: '#b15013', s3: '#007684', s4: '#7351b0', s5: '#ad3874', neg: '#ae253a',
+    neutral: '#556568', ink: '#192e30', ink2: '#425557', muted: '#556568', grid: 'rgba(39,64,59,0.06)', axis: 'rgba(39,64,59,0.16)' };
   const MONO = '"SFMono-Regular", Consolas, "Cascadia Mono", "Liberation Mono", monospace';
   const SECTOR = { it: ['IT Services', COL.s1], fmcg: ['Consumer Staples', COL.s2], pharma: ['Pharmaceuticals', COL.s3], auto: ['Automobiles', COL.s4], cement: ['Cement', COL.s5] };
   const SUBJECT = { policy_orp: 'Policy tangency portfolio', textbook_orp: 'Textbook tangency portfolio', benchmark: 'Nifty 50 benchmark' };
@@ -38,6 +38,8 @@
     stamp: (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC' : '–'),
     hash: (h) => (h ? h.slice(0, 12) + '…' + h.slice(-8) : '–'),
   };
+  // Keep links to the two labs on the current portfolio host, including previews.
+  const labLink = url => url.replace(/^https:\/\/nnd1106\.github\.io\//i, '/');
   const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const status = (kind, label) => `<span class="status ${kind}"><span class="ico" aria-hidden="true">${{ pass: '✓', warn: '!', fail: '×' }[kind]}</span>${label}</span>`;
   const statBox = (label, value, sub, cls = '') => `<div class="stat-box ${cls}"><div class="stat-label">${label}</div><div class="stat-value">${value}</div>${sub ? `<div class="stat-sub">${sub}</div>` : ''}</div>`;
@@ -51,14 +53,14 @@
     charts[id] = new Chart(el, config);
     return charts[id];
   }
-  const axis = (o = {}) => Object.assign({ grid: { color: COL.grid, drawTicks: false }, border: { color: COL.axis }, ticks: { color: COL.muted, padding: 6, font: { family: MONO, size: 10 } } }, o);
+  const axis = (o = {}) => Object.assign({ grid: { color: COL.grid, drawTicks: false }, border: { color: COL.axis }, ticks: { color: COL.muted, padding: 6, font: { family: MONO, size: 12 } } }, o);
   if (window.Chart) {
     Chart.defaults.color = COL.ink2;
     Chart.defaults.font.family = '-apple-system, "Segoe UI", system-ui, sans-serif';
-    Chart.defaults.font.size = 11;
+    Chart.defaults.font.size = 12;
     Chart.defaults.animation = false;
     Chart.defaults.plugins.legend.display = false;
-    Object.assign(Chart.defaults.plugins.tooltip, { backgroundColor: '#0b0e15', borderColor: 'rgba(0,240,255,0.25)', borderWidth: 1, titleColor: COL.ink, bodyColor: COL.ink2, padding: 10, displayColors: false, bodyFont: { family: MONO, size: 11 } });
+    Object.assign(Chart.defaults.plugins.tooltip, { backgroundColor: '#ffffff', borderColor: 'rgba(32,76,67,0.25)', borderWidth: 1, titleColor: COL.ink, bodyColor: COL.ink2, padding: 10, displayColors: false, bodyFont: { family: MONO, size: 13 } });
     Chart.register({
       id: 'valueLabels',
       afterDatasetsDraw(c, _a, opts) {
@@ -188,7 +190,7 @@
   function buildOverview(host) {
     const s = D.summary, L = D.ledger, P = D.sources.portfolio, V = D.sources.valuation;
     const bt = D.portfolio.var_backtest.policy_orp.models.hist['0.99'];
-    const project = (src, checks, what) => `<a class="project-card" href="${esc(src.site)}" target="_blank" rel="noopener">
+    const project = (src, checks, what) => `<a class="project-card" href="${esc(labLink(src.site))}" target="_blank" rel="noopener">
       <div class="name">${esc(src.name)} ↗</div><div class="what">${what}</div>
       <div class="state">${checks.every((c) => c.ok) ? status('pass', `${checks.length} of ${checks.length} checks agree`) : status('fail', `${checks.filter((c) => !c.ok).length} of ${checks.length} checks differ`)}</div></a>`;
     host.innerHTML = `
@@ -250,7 +252,7 @@
         { label: 'Random feasible portfolios', data: pts(f.cloud), backgroundColor: 'rgba(107,122,143,0.45)', pointRadius: 2, pointHoverRadius: 3 },
         { label: 'Published frontier', data: pts(f.published), showLine: true, borderColor: COL.s1, borderWidth: 2, pointRadius: 0, pointHitRadius: 6 },
         { label: 'Exact re-solution', data: pts(f.challenger.filter((_p, i) => i % 6 === 0)), backgroundColor: 'transparent', borderColor: COL.s2, borderWidth: 2, pointRadius: 5, pointStyle: 'circle' },
-        { label: 'Minimum variance and tangency (published)', data: pts([f.mvp.published, f.orp.published]), backgroundColor: COL.ink, borderColor: '#0f131c', borderWidth: 2, pointRadius: 6, pointStyle: 'rectRot' },
+        { label: 'Minimum variance and tangency (published)', data: pts([f.mvp.published, f.orp.published]), backgroundColor: COL.ink, borderColor: '#ffffff', borderWidth: 2, pointRadius: 6, pointStyle: 'rectRot' },
       ] },
       options: {
         maintainAspectRatio: false,
@@ -273,7 +275,7 @@
     const moving = fnd.mvp_weight_ranges.filter((r) => r.p95 - r.p05 > 0.005);
     host.innerHTML = `
       <p class="section-intro">
-        The <a href="${esc(D.sources.portfolio.site)}" target="_blank" rel="noopener">Portfolio Construction Lab</a> publishes its inputs and its results. This page takes only that file and asks whether the
+        The <a href="${esc(labLink(D.sources.portfolio.site))}" target="_blank" rel="noopener">Portfolio Construction Lab</a> publishes its inputs and its results. This page takes only that file and asks whether the
         results follow from the inputs. The estimation is <strong>replicated</strong> from daily returns; the optimiser is <strong>challenged</strong> by an exact method that shares no code and no algorithm
         with the lab's; the risk metrics are <strong>recomputed</strong> with separately written code. Tolerances sit just above the rounding of the published inputs (six decimals).
       </p>
@@ -326,7 +328,7 @@
     const worst = Math.max(...V.rows.map((r) => r.ev_rel_diff));
     host.innerHTML = `
       <p class="section-intro">
-        The <a href="${esc(D.sources.valuation.site)}" target="_blank" rel="noopener">Valuation &amp; Deal Lab</a> values 24 companies by discounted cash flow. Here each one is valued again by a different method:
+        The <a href="${esc(labLink(D.sources.valuation.site))}" target="_blank" rel="noopener">Valuation &amp; Deal Lab</a> values 24 companies by discounted cash flow. Here each one is valued again by a different method:
         <strong>invested capital plus the present value of economic profit</strong> (operating profit after tax, less a charge for the capital employed). The two methods are algebraically equivalent, so two independently
         written implementations must land on the same enterprise value. They do, to ${F.sci(worst)} relative. The LBO schedules are audited line by line and the M&amp;A results are recomputed from a closed-form expression.
       </p>
@@ -359,7 +361,7 @@
       data: { labels: rows.map((r) => r.ticker), datasets: [{ data: rows.map((r) => r.upside), backgroundColor: rows.map((r) => SECTOR[r.sector][1]), borderRadius: 3, barThickness: 13 }] },
       options: {
         indexAxis: 'y', maintainAspectRatio: false, layout: { padding: { right: 44, left: 6 } },
-        scales: { x: axis({ suggestedMin: -1.1, suggestedMax: 0.3, ticks: { color: COL.muted, callback: (v) => (v * 100).toFixed(0) + '%' } }), y: axis({ grid: { display: false }, ticks: { color: COL.ink2, font: { size: 10 }, autoSkip: false } }) },
+        scales: { x: axis({ suggestedMin: -1.1, suggestedMax: 0.3, ticks: { color: COL.muted, callback: (v) => (v * 100).toFixed(0) + '%' } }), y: axis({ grid: { display: false }, ticks: { color: COL.ink2, font: { size: 12 }, autoSkip: false } }) },
         plugins: {
           valueLabels: { fmt: (v) => F.spct(v, 0) },
           tooltip: { callbacks: { title: (items) => rows[items[0].dataIndex].name, label: (ctx) => { const r = rows[ctx.dataIndex]; return [`${SECTOR[r.sector][0]}`, `Price ${F.px(r.price)} · DCF ${F.px(r.per_share_published)}`, `Gap ${F.spct(r.upside, 0)}`, `Price-implied growth ${r.implied_growth === null ? 'out of range' : F.pct(r.implied_growth)} (model ${F.pct(r.model_growth)})`]; } } },
@@ -379,7 +381,7 @@
         data: { labels: models.map((m) => MODEL[m]), datasets: [{ data: e.map((x) => x.exceedances), backgroundColor: models.map((m) => MODEL_COL[m]), borderRadius: 3, maxBarThickness: 44 }] },
         options: {
           maintainAspectRatio: false, layout: { padding: { top: 18 } },
-          scales: { x: axis({ grid: { display: false }, ticks: { color: COL.ink2, font: { size: 10 } } }), y: axis({ beginAtZero: true, suggestedMax: Math.max(...e.map((x) => x.exceedances), e[0].expected) * 1.2 }) },
+          scales: { x: axis({ grid: { display: false }, ticks: { color: COL.ink2, font: { size: 12 } } }), y: axis({ beginAtZero: true, suggestedMax: Math.max(...e.map((x) => x.exceedances), e[0].expected) * 1.2 }) },
           plugins: { valueLabels: { fmt: (v) => String(v) }, refLine: { value: e[0].expected, label: `Expected ${F.num(e[0].expected, 1)}` },
             tooltip: { callbacks: { label: (ctx) => { const x = e[ctx.dataIndex]; return [`${x.exceedances} breaches vs ${F.num(x.expected, 1)} expected`, `Kupiec p ${F.p(x.kupiec_p)}`, `Clustering p ${F.p(x.christoffersen_p)}`]; } } } },
         },
@@ -536,7 +538,7 @@ print("chain intact, head", prev)</pre>
     const groups = (checks) => { const g = {}; checks.forEach((c) => { g[c.group] = g[c.group] || [0, 0]; g[c.group][1]++; if (c.ok) g[c.group][0]++; }); return Object.entries(g).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v[0]} / ${v[1]}</td></tr>`).join(''); };
     const bt = P.var_backtest.policy_orp.models;
     $('memo-page').innerHTML = `
-      <div class="memo-head"><div><div style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:#4a5568">Validation run tear sheet</div><h2>Verifiable Research Desk</h2></div>
+      <div class="memo-head"><div><div style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:#516466">Validation run tear sheet</div><h2>Verifiable Research Desk</h2></div>
         <div class="meta">Run ${F.stamp(D.meta.generated_utc)}<br>Niranjan Desai</div></div>
       <div class="memo-kpis">
         <div class="memo-kpi"><div class="l">Independent checks</div><div class="v">${s.checks_passed} / ${s.checks_total}</div><div class="s">${s.checks_failed ? s.checks_failed + ' differ' : 'all agree'}</div></div>
@@ -589,7 +591,7 @@ print("chain intact, head", prev)</pre>
     $('memo-print').addEventListener('click', () => window.print());
     document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') $('memo-overlay').classList.remove('open'); });
     $('footer-note').innerHTML = `<strong>Verifiable Research Desk</strong> · built by Niranjan Desai. Run ${F.stamp(D.meta.generated_utc)}. ` +
-      `It validates the <a href="${esc(D.sources.portfolio.site)}" target="_blank" rel="noopener">Portfolio Construction Lab</a> and the <a href="${esc(D.sources.valuation.site)}" target="_blank" rel="noopener">Valuation &amp; Deal Lab</a> from their published data and keeps a public, hash-chained record of forecasts. ` +
+      `It validates the <a href="${esc(labLink(D.sources.portfolio.site))}" target="_blank" rel="noopener">Portfolio Construction Lab</a> and the <a href="${esc(labLink(D.sources.valuation.site))}" target="_blank" rel="noopener">Valuation &amp; Deal Lab</a> from their published data and keeps a public, hash-chained record of forecasts. ` +
       `<strong>Educational project; nothing here is investment advice.</strong>`;
     show();
     $('boot').classList.add('done');
